@@ -60,7 +60,7 @@ internal static class CapShieldNet
     public static void RegisterServerHandlers()
     {
         lastBlock.Clear();
-        NetworkServer.RegisterHandler<CapThrowRequest>((conn, msg) =>
+        SafeNet.Server<CapThrowRequest>((conn, msg) =>
         {
             if (conn.identity != null)
             {
@@ -70,7 +70,7 @@ internal static class CapShieldNet
                 });
             }
         });
-        NetworkServer.RegisterHandler<CapBlockRequest>((conn, msg) =>
+        SafeNet.Server<CapBlockRequest>((conn, msg) =>
         {
             if (conn.identity == null)
             {
@@ -89,9 +89,9 @@ internal static class CapShieldNet
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<CapThrowState>(CapShieldThrows.OnState);
-        NetworkClient.ReplaceHandler<CapBlocked>(msg => CapShieldThrows.PlayBlock(msg.position));
-        NetworkClient.ReplaceHandler<CapBlockOrder>(msg =>
+        SafeNet.Client<CapThrowState>(CapShieldThrows.OnState);
+        SafeNet.Client<CapBlocked>(msg => CapShieldThrows.PlayBlock(msg.position));
+        SafeNet.Client<CapBlockOrder>(msg =>
         {
             if (GameManager.LocalPlayerInfo != null)
             {

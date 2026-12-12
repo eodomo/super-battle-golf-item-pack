@@ -208,7 +208,7 @@ internal class KamehamehaItem : CustomItem
         {
             // Each victim gets its own use id, like each player a sniper round goes through.
             hittable.HitWithItem(ItemType.Railgun, inventory.IncrementAndGetCurrentItemUseId(ItemType.Railgun), hittable.transform.InverseTransformPoint(point), hitDirection,
-                hittable.transform.InverseTransformPoint(hitOrigin), distance, inventory, isReflected: false, isInSpecialState: false,
+                hittable.transform.InverseTransformPoint(hitOrigin), distance, inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
                 canHitWithNoUser: false, hitTimestamp: NetworkTime.time, itemUseHash: useHash);
         }
         inventory.CmdValidateAndConsumeItemUse(useHash); // after the hits, like the guns

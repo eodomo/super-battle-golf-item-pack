@@ -90,15 +90,15 @@ internal static class SaberNet
     public static void RegisterServerHandlers()
     {
         lastCut.Clear();
-        NetworkServer.RegisterHandler<SaberCutRequest>(OnServerCutRequest);
-        NetworkServer.RegisterHandler<SaberSwingRequest>((conn, msg) =>
+        SafeNet.Server<SaberCutRequest>(OnServerCutRequest);
+        SafeNet.Server<SaberSwingRequest>((conn, msg) =>
         {
             if (conn.identity != null)
             {
                 NetworkServer.SendToAll(new SaberSwing { swingerNetId = conn.identity.netId, style = msg.style });
             }
         });
-        NetworkServer.RegisterHandler<SaberThrowRequest>((conn, msg) =>
+        SafeNet.Server<SaberThrowRequest>((conn, msg) =>
         {
             if (conn.identity != null && msg.state <= 2 && msg.color <= 2)
             {
@@ -112,9 +112,9 @@ internal static class SaberNet
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<SaberCut>(OnClientCut);
-        NetworkClient.ReplaceHandler<SaberThrowState>(SaberThrows.OnState);
-        NetworkClient.ReplaceHandler<SaberSwing>(msg =>
+        SafeNet.Client<SaberCut>(OnClientCut);
+        SafeNet.Client<SaberThrowState>(SaberThrows.OnState);
+        SafeNet.Client<SaberSwing>(msg =>
         {
             // The swinger already played it.
             if (GameManager.LocalPlayerInfo != null && GameManager.LocalPlayerInfo.netId == msg.swingerNetId)
@@ -221,7 +221,7 @@ internal static class SaberNet
             hittable.HitWithItem(ItemType.Railgun, attacker.Inventory.IncrementAndGetCurrentItemUseId((ItemType)(LightsaberItem.FirstId + cut.color)),
                 hittable.transform.InverseTransformPoint(cut.point), direction == Vector3.zero ? Vector3.up : direction,
                 hittable.transform.InverseTransformPoint(attacker.transform.position), Vector3.Distance(cut.point, attacker.transform.position),
-                attacker.Inventory, isReflected: false, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time);
+                attacker.Inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time);
             NetworkServer.SendToAll(new SaberCut { targetNetId = passenger.netId, point = cut.point, normal = Vector3.up, color = cut.color });
         }
         cart.DestroyEntity();

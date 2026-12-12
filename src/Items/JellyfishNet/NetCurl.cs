@@ -92,13 +92,13 @@ internal class NetCurl : MonoBehaviour
         Vector3[] balls = Balls();
         Measure(balls);
         bool hanging = NetCatches.TryGetRing(player.netId, out Vector3 ring, out JellyfishNetHeld net);
-        if (cloth != null && cloth.Root.activeSelf != hanging)
+        if (cloth != null && cloth.Alive && cloth.Root.activeSelf != hanging)
         {
             // No net in the carrier's hand (put away for a moment before the host lets go): don't leave it hanging in the air.
             cloth.SetActive(hanging);
             cloth.Reset();
         }
-        if (cloth != null && hanging)
+        if (cloth != null && cloth.Alive && hanging)
         {
             // The net hangs from the ring in the carrier's hand, pulled in tight round the curled player: it's drawn smaller
             // than they are, so their head, knees and elbows press bulges into it.

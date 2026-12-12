@@ -26,8 +26,21 @@ internal class JellyfishNetHeld : MonoBehaviour
 
     private void Awake()
     {
-        IdleNet = new NetCloth(0.5f, 0.24f, 0.2f, 0.02f, CordMaterial);
+        IdleNet = NewIdleNet();
         gameObject.AddComponent<NetClothDriver>().Held = this;
+    }
+
+    private static NetCloth NewIdleNet() => new(0.5f, 0.24f, 0.2f, 0.02f, CordMaterial);
+
+    /// <summary>The empty net, rebuilt if something destroyed its object.</summary>
+    private bool IdleNetReady()
+    {
+        if (IdleNet != null && !IdleNet.Alive)
+        {
+            IdleNet.Destroy();
+            IdleNet = NewIdleNet();
+        }
+        return IdleNet != null;
     }
 
     private void OnDestroy() => IdleNet?.Destroy();
@@ -61,7 +74,7 @@ internal class JellyfishNetHeld : MonoBehaviour
     /// <summary>After everything has posed the net: runs the empty net's cloth (the ring's frame is the model's).</summary>
     public void StepCloth()
     {
-        if (IdleNet == null || !IdleNet.Root.activeSelf)
+        if (!IdleNetReady() || !IdleNet.Root.activeSelf)
         {
             return;
         }
@@ -123,7 +136,7 @@ internal class JellyfishNetHeld : MonoBehaviour
             transform.rotation = Pose(lean * Vector3.up, Vector3.up);
         }
         bool carrying = owner != null && NetCatches.IsCarrier(owner.GetComponent<PlayerInfo>().netId);
-        if (IdleNet != null && IdleNet.Root.activeSelf == carrying)
+        if (IdleNetReady() && IdleNet.Root.activeSelf == carrying)
         {
             IdleNet.SetActive(!carrying);
             IdleNet.Reset();

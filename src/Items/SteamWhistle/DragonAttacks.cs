@@ -234,7 +234,7 @@ internal static class DragonAttacks
         Vector3 launch = away * SteamWhistleItem.LaunchHorizontal.Value + Vector3.up * SteamWhistleItem.LaunchUp.Value;
         Vector3 localOrigin = target.transform.InverseTransformPoint(dragonPosition);
         bool knockedOut = target.Movement.TryKnockOut(attack.summoner, KnockoutType.Rocket, isLegSweep: false, localOrigin, 0f, launch,
-            ElectromagnetShieldHitBlockType.FullyBlocked, ItemUseId.Invalid, fromSpecialState: false, canFallbackToUnground: true,
+            ElectromagnetShieldHitBlockType.FullyBlocked, ItemUseId.Invalid, fromSpecialState: false, projectileReflectionData: ProjectileReflectionData.NotReflected, canFallbackToUnground: true,
             out _, out _);
         if (knockedOut)
         {

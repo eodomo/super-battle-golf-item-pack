@@ -368,7 +368,7 @@ internal sealed class ZordView : MonoBehaviour
             direction = direction.sqrMagnitude > 0.01f ? direction.normalized : forward;
             hittable.HitWithItem(ItemType.DuelingPistol, me.Inventory.IncrementAndGetCurrentItemUseId(ItemType.DuelingPistol),
                 hittable.transform.InverseTransformPoint(point), direction, hittable.transform.InverseTransformPoint(center),
-                hittable.ItemSettings.DuelingPistolMinKnockbackDistance * 1.5f, me.Inventory, isReflected: false, isInSpecialState: false,
+                hittable.ItemSettings.DuelingPistolMinKnockbackDistance * 1.5f, me.Inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
                 canHitWithNoUser: true, hitTimestamp: NetworkTime.time);
             if (entity.IsGolfCart)
             {
@@ -385,8 +385,8 @@ internal sealed class ZordView : MonoBehaviour
         {
             Vector3 direction = (forward + Vector3.up * 0.5f).normalized;
             ballHittable.HitWithGolfSwing(ballHittable.transform.InverseTransformPoint(ball.transform.position),
-                ballHittable.transform.InverseTransformPoint(center), direction, false, ZordItem.BallPower.Value, 0f,
-                SwingType.Regular, me.AsGolfer, null);
+                ballHittable.transform.InverseTransformPoint(center), direction, false, 0f,
+                SwingType.Regular, me.AsGolfer, null, false); // power comes from ZordSwingPowerPatch
             VfxManager.PlayPooledVfxLocalOnly(VfxType.BasicClubHit, ball.transform.position, Quaternion.LookRotation(direction));
             hitSomething = true;
         }

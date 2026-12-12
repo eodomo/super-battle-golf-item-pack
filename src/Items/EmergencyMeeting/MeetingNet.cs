@@ -63,10 +63,10 @@ internal static class MeetingNet
     public static void RegisterServerHandlers()
     {
         lastMeeting = double.MinValue;
-        NetworkServer.RegisterHandler<MeetingRequest>(OnServerRequest);
+        SafeNet.Server<MeetingRequest>(OnServerRequest);
     }
 
-    public static void RegisterClientHandlers() => NetworkClient.ReplaceHandler<MeetingCalled>(MeetingWorld.OnCalled);
+    public static void RegisterClientHandlers() => SafeNet.Client<MeetingCalled>(MeetingWorld.OnCalled);
 
     public static void ResetServer() => lastMeeting = double.MinValue;
 

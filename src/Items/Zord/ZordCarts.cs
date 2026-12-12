@@ -47,13 +47,13 @@ internal static class ZordCarts
 
     public static void RegisterServerHandlers()
     {
-        NetworkServer.RegisterHandler<ZordCryRequest>(OnServerCryRequest);
+        SafeNet.Server<ZordCryRequest>(OnServerCryRequest);
         ZordKnock.RegisterServer();
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<ZordState>(msg => Apply(msg.cartNetId, msg.action));
+        SafeNet.Client<ZordState>(msg => Apply(msg.cartNetId, msg.action));
         ZordKnock.RegisterClient();
     }
 
@@ -449,9 +449,9 @@ internal static class ZordKnock
         Reader<ZordKnockApply>.read = r => new ZordKnockApply { cartNetId = r.ReadUInt(), velocity = r.ReadVector3() };
     }
 
-    public static void RegisterServer() => NetworkServer.RegisterHandler<ZordKnockRequest>(OnRequest);
+    public static void RegisterServer() => SafeNet.Server<ZordKnockRequest>(OnRequest);
 
-    public static void RegisterClient() => NetworkClient.ReplaceHandler<ZordKnockApply>(msg => Apply(msg.cartNetId, msg.velocity));
+    public static void RegisterClient() => SafeNet.Client<ZordKnockApply>(msg => Apply(msg.cartNetId, msg.velocity));
 
     /// <summary>The swinger's side: a normal hit barely moves a heavy cart, so give it a real shove.</summary>
     public static void Send(GolfCartInfo cart, Vector3 direction) =>
@@ -486,5 +486,29 @@ internal static class ZordKnock
             body.linearVelocity += velocity;
             body.angularVelocity += new Vector3(velocity.z, 0f, -velocity.x) * 0.05f;
         }
+    }
+}
+
+/// <summary>
+/// The game now works out swing power itself from the swinger's club charge (on the hitting client and again on the host).
+/// A Zord driver's sword swing has no club charge, so it hits the ball with the configured power instead.
+/// </summary>
+[HarmonyPatch(typeof(PlayerGolfer), nameof(PlayerGolfer.CalculateSwingReleaseNormalizedPower))]
+internal static class ZordSwingPowerPatch
+{
+    private static bool Prefix(PlayerGolfer __instance, ref float __result)
+    {
+        PlayerInfo info = __instance != null ? __instance.PlayerInfo : null;
+        if (info == null)
+        {
+            return true;
+        }
+        GolfCartSeat seat = info.ActiveGolfCartSeat;
+        if (!seat.IsValid() || !seat.IsDriver() || !ZordCarts.IsZord(seat.golfCart))
+        {
+            return true;
+        }
+        __result = ZordItem.BallPower.Value;
+        return false;
     }
 }

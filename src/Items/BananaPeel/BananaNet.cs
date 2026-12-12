@@ -70,16 +70,16 @@ internal static class BananaNet
     public static void RegisterServerHandlers()
     {
         ResetServer();
-        NetworkServer.RegisterHandler<BananaSpawnRequest>(OnServerSpawnRequest);
-        NetworkServer.RegisterHandler<BananaSlipRequest>(OnServerSlipRequest);
-        NetworkServer.RegisterHandler<BananaDamageRequest>(OnServerDamageRequest);
+        SafeNet.Server<BananaSpawnRequest>(OnServerSpawnRequest);
+        SafeNet.Server<BananaSlipRequest>(OnServerSlipRequest);
+        SafeNet.Server<BananaDamageRequest>(OnServerDamageRequest);
         Plugin.Log.LogInfo("Banana server handlers registered.");
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<BananaSpawned>(OnClientSpawned);
-        NetworkClient.ReplaceHandler<BananaRemoved>(OnClientRemoved);
+        SafeNet.Client<BananaSpawned>(OnClientSpawned);
+        SafeNet.Client<BananaRemoved>(OnClientRemoved);
         Plugin.Log.LogInfo("Banana client handlers registered.");
     }
 

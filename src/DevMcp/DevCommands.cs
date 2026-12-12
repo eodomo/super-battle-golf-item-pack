@@ -1059,7 +1059,7 @@ internal static class DevCommands
             r.Fail("Not on the main menu.");
             yield break;
         }
-        menu.StartHost();
+        menu.lobbyInitializationMenu.StartGameInternal(allowOffline: true); // Host button flow (skips the lobby settings menu)
         // Wait for the Driving Range and the local player (up to 60 s).
         float until = Time.realtimeSinceStartup + 60f;
         while (GameManager.LocalPlayerMovement == null && Time.realtimeSinceStartup < until)

@@ -25,7 +25,7 @@ internal static class TimerWheel
 }
 
 /// <summary>While an item's timer runs, the speed boost wheel shows it instead of the coffee's boost.</summary>
-[HarmonyPatch(typeof(SpeedBoostWheelUi), nameof(SpeedBoostWheelUi.OnLateBUpdate))]
+[HarmonyPatch(typeof(SpeedBoostWheelUi), nameof(SpeedBoostWheelUi.OnPostPostLateBUpdate))]
 internal static class SpeedBoostWheelPatch
 {
     private static bool Prefix(SpeedBoostWheelUi __instance)

@@ -59,13 +59,13 @@ internal static class SlingerNet
 
     public static void RegisterServerHandlers()
     {
-        NetworkServer.RegisterHandler<WebAttachRequest>(OnServerAttach);
-        NetworkServer.RegisterHandler<WebDetachRequest>(OnServerDetach);
+        SafeNet.Server<WebAttachRequest>(OnServerAttach);
+        SafeNet.Server<WebDetachRequest>(OnServerDetach);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<WebAttach>(msg =>
+        SafeNet.Client<WebAttach>(msg =>
         {
             if (!IsLocal(msg.swingerNetId))
             {
@@ -78,7 +78,7 @@ internal static class SlingerNet
                 }
             }
         });
-        NetworkClient.ReplaceHandler<WebDetach>(msg =>
+        SafeNet.Client<WebDetach>(msg =>
         {
             if (!IsLocal(msg.swingerNetId))
             {

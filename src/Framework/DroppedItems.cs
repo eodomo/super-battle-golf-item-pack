@@ -29,7 +29,7 @@ internal static class DroppedItems
 
     public static void RegisterServerHandlers() => serverDrops.Clear();
 
-    public static void RegisterClientHandlers() => NetworkClient.ReplaceHandler<CustomItemDropped>(OnClientDropped);
+    public static void RegisterClientHandlers() => SafeNet.Client<CustomItemDropped>(OnClientDropped);
 
     /// <summary>Tells a client that just joined which pickups lying around are pack items.</summary>
     public static void SendExisting(NetworkConnectionToClient connection)

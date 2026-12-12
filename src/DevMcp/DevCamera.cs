@@ -54,7 +54,7 @@ internal static class DevCamera
     }
 }
 
-[HarmonyPatch(typeof(CameraModuleController), nameof(CameraModuleController.OnPreLateBUpdate))]
+[HarmonyPatch(typeof(CameraModuleController), nameof(CameraModuleController.OnPostLateBUpdate))]
 internal static class DevCameraPatch
 {
     private static void Postfix(CameraModuleController __instance)

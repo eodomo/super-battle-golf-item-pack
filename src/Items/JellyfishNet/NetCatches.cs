@@ -227,6 +227,10 @@ internal static class NetCatches
         {
             return;
         }
+        if (float.IsNaN(velocity.x + velocity.y + velocity.z) || float.IsInfinity(velocity.x + velocity.y + velocity.z))
+        {
+            velocity = Vector3.zero;
+        }
         player.Rigidbody.isKinematic = false;
         player.Rigidbody.linearVelocity = velocity;
         if (player.Movement.IsGrounded)
@@ -329,11 +333,23 @@ internal static class NetCatches
     private static void Chase(PlayerInfo player, Vector3 goal, float dt)
     {
         Rigidbody body = player.Rigidbody;
-        if (body == null)
+        // A NaN position or velocity handed to physics can take the whole game down, so a bad goal is skipped.
+        if (body == null || float.IsNaN(goal.x + goal.y + goal.z) || float.IsInfinity(goal.x + goal.y + goal.z))
         {
             return;
         }
         Vector3 toGoal = goal - body.position;
+        if (toGoal.sqrMagnitude > 36f)
+        {
+            // Far behind (the carrier went through a portal, or got launched): jump to the net instead of flying there
+            // through the ground.
+            body.position = goal;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+            }
+            return;
+        }
         if (body.isKinematic)
         {
             body.MovePosition(goal);

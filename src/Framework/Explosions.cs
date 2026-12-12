@@ -44,7 +44,7 @@ internal static class Explosions
             }
             hittable.HitWithItem(ItemType.RocketLauncher, useId, hittable.transform.InverseTransformPoint(closest), direction,
                 hittable.transform.InverseTransformPoint(position), Mathf.Sqrt(distanceSquared), owner != null ? owner.Inventory : null,
-                isReflected: false, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time, itemUseHash: 0uL);
+                projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time, itemUseHash: 0uL);
         }
     }
 

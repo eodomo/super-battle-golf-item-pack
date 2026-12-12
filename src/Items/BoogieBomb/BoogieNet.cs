@@ -39,11 +39,11 @@ internal static class BoogieNet
     public static void RegisterServerHandlers()
     {
         lastThrow.Clear();
-        NetworkServer.RegisterHandler<BoogieThrowRequest>(OnServerThrow);
+        SafeNet.Server<BoogieThrowRequest>(OnServerThrow);
     }
 
     public static void RegisterClientHandlers() =>
-        NetworkClient.ReplaceHandler<BoogieThrown>(msg => BoogieWorld.Spawn(msg.id, msg.ownerNetId, msg.origin, msg.velocity));
+        SafeNet.Client<BoogieThrown>(msg => BoogieWorld.Spawn(msg.id, msg.ownerNetId, msg.origin, msg.velocity));
 
     public static void ResetServer() => lastThrow.Clear();
 

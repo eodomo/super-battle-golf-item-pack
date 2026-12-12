@@ -49,26 +49,26 @@ internal static class KameNet
     public static void RegisterServerHandlers()
     {
         lastFire.Clear();
-        NetworkServer.RegisterHandler<KameChargeMsg>((conn, msg) =>
+        SafeNet.Server<KameChargeMsg>((conn, msg) =>
         {
             if (conn.identity != null)
             {
                 NetworkServer.SendToAll(new KameChargeMsg { playerNetId = conn.identity.netId, charging = msg.charging });
             }
         });
-        NetworkServer.RegisterHandler<KameFireMsg>(OnServerFire);
+        SafeNet.Server<KameFireMsg>(OnServerFire);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<KameChargeMsg>(msg =>
+        SafeNet.Client<KameChargeMsg>(msg =>
         {
             if (!IsLocal(msg.playerNetId))
             {
                 KameEffects.SetCharging(msg.playerNetId, msg.charging);
             }
         });
-        NetworkClient.ReplaceHandler<KameFireMsg>(msg =>
+        SafeNet.Client<KameFireMsg>(msg =>
         {
             if (!IsLocal(msg.playerNetId))
             {
@@ -165,7 +165,7 @@ internal static class KameNet
                 hittable.HitWithItem(ItemType.Railgun, attacker.Inventory.IncrementAndGetCurrentItemUseId(ItemType.Railgun),
                     hittable.transform.InverseTransformPoint(point), segment.direction,
                     hittable.transform.InverseTransformPoint(segment.origin), Vector3.Distance(point, segment.origin),
-                    attacker.Inventory, isReflected: false, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time);
+                    attacker.Inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false, canHitWithNoUser: true, hitTimestamp: NetworkTime.time);
             }
             cart.DestroyEntity();
         }

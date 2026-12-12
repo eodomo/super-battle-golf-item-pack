@@ -76,19 +76,19 @@ internal static class NetCatchNet
     public static void RegisterServerHandlers()
     {
         serverCatches.Clear();
-        NetworkServer.RegisterHandler<NetSwingRequest>((conn, _) =>
+        SafeNet.Server<NetSwingRequest>((conn, _) =>
         {
             if (conn.identity != null)
             {
                 NetworkServer.SendToAll(new NetSwing { swingerNetId = conn.identity.netId });
             }
         });
-        NetworkServer.RegisterHandler<NetCatchRequest>(OnCatchRequest);
-        NetworkServer.RegisterHandler<NetReleaseRequest>((conn, msg) =>
+        SafeNet.Server<NetCatchRequest>(OnCatchRequest);
+        SafeNet.Server<NetReleaseRequest>((conn, msg) =>
         {
             if (conn.identity != null)
             {
-                Vector3 velocity = Vector3.ClampMagnitude(msg.velocity, 30f);
+                Vector3 velocity = float.IsNaN(msg.velocity.x + msg.velocity.y + msg.velocity.z) ? Vector3.zero : Vector3.ClampMagnitude(msg.velocity, 30f);
                 ServerRelease(conn.identity.netId, velocity);
             }
         });
@@ -96,7 +96,7 @@ internal static class NetCatchNet
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<NetSwing>(msg =>
+        SafeNet.Client<NetSwing>(msg =>
         {
             if (NetworkClient.spawned.TryGetValue(msg.swingerNetId, out NetworkIdentity identity) && identity != null
                 && identity.TryGetComponent(out PlayerInfo player))
@@ -107,8 +107,8 @@ internal static class NetCatchNet
                 }
             }
         });
-        NetworkClient.ReplaceHandler<NetCaught>(NetCatches.OnCaught);
-        NetworkClient.ReplaceHandler<NetReleased>(NetCatches.OnReleased);
+        SafeNet.Client<NetCaught>(NetCatches.OnCaught);
+        SafeNet.Client<NetReleased>(NetCatches.OnReleased);
     }
 
     public static void ResetServer() => serverCatches.Clear();

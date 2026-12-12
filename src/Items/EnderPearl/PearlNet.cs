@@ -39,11 +39,11 @@ internal static class PearlNet
     public static void RegisterServerHandlers()
     {
         lastThrow.Clear();
-        NetworkServer.RegisterHandler<PearlThrowRequest>(OnServerThrow);
+        SafeNet.Server<PearlThrowRequest>(OnServerThrow);
     }
 
     public static void RegisterClientHandlers() =>
-        NetworkClient.ReplaceHandler<PearlThrown>(msg => PearlWorld.Spawn(msg.id, msg.ownerNetId, msg.origin, msg.velocity));
+        SafeNet.Client<PearlThrown>(msg => PearlWorld.Spawn(msg.id, msg.ownerNetId, msg.origin, msg.velocity));
 
     public static void ResetServer() => lastThrow.Clear();
 

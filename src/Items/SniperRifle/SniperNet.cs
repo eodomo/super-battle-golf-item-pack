@@ -45,20 +45,20 @@ internal static class SniperNet
     public static void RegisterServerHandlers()
     {
         lastShot.Clear();
-        NetworkServer.RegisterHandler<SniperShotRequest>(OnServerShot);
-        NetworkServer.RegisterHandler<SniperReload>(OnServerReload);
+        SafeNet.Server<SniperShotRequest>(OnServerShot);
+        SafeNet.Server<SniperReload>(OnServerReload);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<SniperShot>(msg =>
+        SafeNet.Client<SniperShot>(msg =>
         {
             if (!IsLocal(msg.shooterNetId))
             {
                 SniperEffects.PlayShot(msg.origin, msg.end);
             }
         });
-        NetworkClient.ReplaceHandler<SniperReload>(msg =>
+        SafeNet.Client<SniperReload>(msg =>
         {
             if (!IsLocal(msg.shooterNetId) && NetworkClient.spawned.TryGetValue(msg.shooterNetId, out NetworkIdentity shooter) && shooter != null)
             {

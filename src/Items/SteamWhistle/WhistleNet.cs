@@ -49,13 +49,13 @@ internal static class WhistleNet
     public static void RegisterServerHandlers()
     {
         lastBlow.Clear();
-        NetworkServer.RegisterHandler<WhistleBlowRequest>(OnServerBlow);
+        SafeNet.Server<WhistleBlowRequest>(OnServerBlow);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<WhistleBlown>(msg => DragonAttacks.PlayWhistle(msg.playerNetId));
-        NetworkClient.ReplaceHandler<DragonAttack>(DragonAttacks.Begin);
+        SafeNet.Client<WhistleBlown>(msg => DragonAttacks.PlayWhistle(msg.playerNetId));
+        SafeNet.Client<DragonAttack>(DragonAttacks.Begin);
     }
 
     public static void ResetServer() => lastBlow.Clear();

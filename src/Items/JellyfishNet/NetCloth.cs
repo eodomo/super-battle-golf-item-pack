@@ -117,7 +117,13 @@ internal sealed class NetCloth
         renderer.sharedMaterial = material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
+        // Its owner (a held net, or a caught player) can outlive a scene change; a scene object would be destroyed under
+        // it and every later frame threw. The owner destroys it instead.
+        UnityEngine.Object.DontDestroyOnLoad(go);
     }
+
+    /// <summary>False once its object is gone (destroyed from outside), so callers can rebuild it.</summary>
+    public bool Alive => go != null;
 
     private float RadiusAt(float s)
     {
@@ -135,20 +141,36 @@ internal sealed class NetCloth
         return center + axis * (s * length) + (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * RadiusAt(s);
     }
 
-    public void SetActive(bool active) => go.SetActive(active);
+    public void SetActive(bool active)
+    {
+        if (go != null)
+        {
+            go.SetActive(active);
+        }
+    }
 
     /// <summary>Starts over from the rest shape on the next step (e.g. after being hidden).</summary>
     public void Reset() => seeded = false;
 
     public void Destroy()
     {
-        UnityEngine.Object.Destroy(go);
-        UnityEngine.Object.Destroy(mesh);
+        if (go != null)
+        {
+            UnityEngine.Object.Destroy(go);
+        }
+        if (mesh != null)
+        {
+            UnityEngine.Object.Destroy(mesh);
+        }
     }
 
     /// <summary>Moves the pinned rim to the ring and advances the cloth; <paramref name="axis"/> is the way the bag opens at rest.</summary>
     public void Step(Vector3 center, Vector3 right, Vector3 up, Vector3 axis, float dt, Vector3[] sphereCenters, float[] sphereRadii)
     {
+        if (!Finite(center) || !Finite(right) || !Finite(up) || !Finite(axis))
+        {
+            return;
+        }
         if (!seeded || (center - lastCenter).sqrMagnitude > 4f)
         {
             for (int k = 0; k < Rows; k++)
@@ -171,6 +193,10 @@ internal sealed class NetCloth
     /// </summary>
     public void Wrap(Vector3 ring, Vector3 right, Vector3 up, Vector3 body, float bodyRadius, float dt, Vector3[] sphereCenters, float[] sphereRadii)
     {
+        if (!Finite(ring) || !Finite(right) || !Finite(up) || !Finite(body) || float.IsNaN(bodyRadius) || float.IsInfinity(bodyRadius))
+        {
+            return;
+        }
         Vector3 toBody = body - ring;
         float d = toBody.magnitude;
         Vector3 axis = d > 1e-4f ? toBody / d : Vector3.down;
@@ -338,7 +364,23 @@ internal sealed class NetCloth
                 }
             }
         }
+        // A cloth that blew up (a huge jump, a bad input) starts over from the rest shape instead of drawing NaN or
+        // kilometre-long strings.
+        for (int p = 0; p < Count; p++)
+        {
+            if (!Finite(pos[p]) || (pos[p] - center).sqrMagnitude > 100f)
+            {
+                seeded = false;
+                broken = true;
+                return;
+            }
+        }
+        broken = false;
     }
+
+    private bool broken;
+
+    private static bool Finite(Vector3 v) => !float.IsNaN(v.x + v.y + v.z) && !float.IsInfinity(v.x + v.y + v.z);
 
     /// <summary>
     /// Rebuilds the strings: each is two thin ribbons crossed at right angles, so it reads as a round string from any side
@@ -346,6 +388,10 @@ internal sealed class NetCloth
     /// </summary>
     public void Render()
     {
+        if (broken || mesh == null)
+        {
+            return;
+        }
         int segments = strings.Length / 2;
         float half = width * 0.5f;
         for (int s = 0; s < segments; s++)

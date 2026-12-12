@@ -63,14 +63,14 @@ internal static class PredatorNet
     public static void RegisterServerHandlers()
     {
         missiles.Clear();
-        NetworkServer.RegisterHandler<PredatorLaunchRequest>(OnServerLaunch);
-        NetworkServer.RegisterHandler<PredatorUpdate>(OnServerUpdate);
-        NetworkServer.RegisterHandler<PredatorImpact>(OnServerImpact);
+        SafeNet.Server<PredatorLaunchRequest>(OnServerLaunch);
+        SafeNet.Server<PredatorUpdate>(OnServerUpdate);
+        SafeNet.Server<PredatorImpact>(OnServerImpact);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<PredatorLaunched>(msg =>
+        SafeNet.Client<PredatorLaunched>(msg =>
         {
             if (IsLocal(msg.ownerNetId))
             {
@@ -81,8 +81,8 @@ internal static class PredatorNet
                 PredatorRemote.Spawn(msg.id, msg.position, msg.direction);
             }
         });
-        NetworkClient.ReplaceHandler<PredatorUpdate>(msg => PredatorRemote.UpdateMissile(msg.id, msg.position, msg.direction, msg.boosted));
-        NetworkClient.ReplaceHandler<PredatorImpact>(msg =>
+        SafeNet.Client<PredatorUpdate>(msg => PredatorRemote.UpdateMissile(msg.id, msg.position, msg.direction, msg.boosted));
+        SafeNet.Client<PredatorImpact>(msg =>
         {
             PredatorRemote.Explode(msg.id);
             Explosions.PlayEffects(msg.position, PredatorItem.ExplosionScale.Value);

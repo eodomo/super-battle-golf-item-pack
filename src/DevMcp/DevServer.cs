@@ -33,12 +33,13 @@ internal static class DevServer
     private static readonly ConcurrentQueue<Pending> queue = new();
     private static TcpListener listener;
     private static Thread thread;
+    private static bool inputConfigured;
 
     public static void Start(int port)
     {
         // Keep running (and reading simulated input) while another window has focus.
         Application.runInBackground = true;
-        UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+        // The input settings aren't there yet: BepInEx now starts while the Input System is still initializing. Set it in Update.
         try
         {
             listener = new TcpListener(IPAddress.Loopback, port);
@@ -57,6 +58,11 @@ internal static class DevServer
     /// <summary>Starts queued requests. Called every frame from the runner.</summary>
     public static void Update()
     {
+        if (!inputConfigured && UnityEngine.InputSystem.InputSystem.settings != null)
+        {
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            inputConfigured = true;
+        }
         while (queue.TryDequeue(out Pending pending))
         {
             Plugin.Runner.StartCoroutine(Run(pending));

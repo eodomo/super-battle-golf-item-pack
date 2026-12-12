@@ -52,13 +52,13 @@ internal static class PortalNet
     public static void RegisterServerHandlers()
     {
         ResetServer();
-        NetworkServer.RegisterHandler<PortalPlaceRequest>(OnServerPlaceRequest);
+        SafeNet.Server<PortalPlaceRequest>(OnServerPlaceRequest);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<PortalPlaced>(msg => Portals.Place(msg.ownerNetId, msg.color, msg.position, msg.rotation, msg.fresh));
-        NetworkClient.ReplaceHandler<PortalsCleared>(msg => Portals.Clear(msg.ownerNetId));
+        SafeNet.Client<PortalPlaced>(msg => Portals.Place(msg.ownerNetId, msg.color, msg.position, msg.rotation, msg.fresh));
+        SafeNet.Client<PortalsCleared>(msg => Portals.Clear(msg.ownerNetId));
     }
 
     public static void ResetServer()

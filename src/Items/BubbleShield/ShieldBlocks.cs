@@ -115,12 +115,12 @@ internal static class ShieldFreezePatch
 [HarmonyPatch(typeof(PlayerGolfer), "OnServerWasHitByItem")]
 internal static class ShieldEliminationPatch
 {
-    private static bool Prefix(PlayerGolfer __instance, ItemType itemType, Vector3 direction, float distance, bool isReflected, ProtectiveState protectiveState)
+    private static bool Prefix(PlayerGolfer __instance, ItemType itemType, ItemUseId itemUseId, Vector3 direction, float distance, ProjectileReflectionData projectileReflectionData, ProtectiveState protectiveState)
     {
         // The shot came from behind its direction; the laser and lightning come down from above (no sideways source: counts as in front).
         Vector3 source = Vector3.ProjectOnPlane(direction, Vector3.up).sqrMagnitude > 0.1f ? __instance.transform.position - direction.normalized * 10f : Vector3.zero;
-        if (!itemType.TryGetEliminationReason(distance, isReflected, protectiveState, out EliminationReason reason, out _)
-            || (reason != EliminationReason.RailgunDirectHit && reason != EliminationReason.OrbitalLaserCenter && reason != EliminationReason.ThunderstormDirectHit)
+        if (!itemType.TryGetEliminationReason(distance, projectileReflectionData, itemUseId.isInSpecialState, protectiveState, out EliminationReason reason, out _)
+            || (reason != EliminationReason.RailgunDirectHit && reason != EliminationReason.RailgunOverloadedExplosionHit && reason != EliminationReason.OrbitalLaserCenter && reason != EliminationReason.ThunderstormDirectHit)
             || !CapShieldItem.IsBlocking(__instance.PlayerInfo, source))
         {
             return true;

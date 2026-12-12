@@ -81,14 +81,14 @@ internal static class DirtWorld
     public static void RegisterServerHandlers()
     {
         ResetServer();
-        NetworkServer.RegisterHandler<DirtPlaceRequest>(OnServerPlace);
-        NetworkServer.RegisterHandler<DirtBreakRequest>(OnServerBreak);
+        SafeNet.Server<DirtPlaceRequest>(OnServerPlace);
+        SafeNet.Server<DirtBreakRequest>(OnServerBreak);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<DirtPlaced>(msg => Place(msg.cell, msg.layer, withEffects: true));
-        NetworkClient.ReplaceHandler<DirtBroken>(msg => Break(msg.cell));
+        SafeNet.Client<DirtPlaced>(msg => Place(msg.cell, msg.layer, withEffects: true));
+        SafeNet.Client<DirtBroken>(msg => Break(msg.cell));
     }
 
     public static void ResetServer()

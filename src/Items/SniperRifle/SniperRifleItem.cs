@@ -209,7 +209,7 @@ internal class SniperRifleItem : CustomItem
             if (hittable != null)
             {
                 hittable.HitWithItem(ItemType.ElephantGun, inventory.IncrementAndGetCurrentItemUseId(ItemType.ElephantGun), hitLocal, ray.direction,
-                    hittable.transform.InverseTransformPoint(muzzle), hit.distance, inventory, isReflected: false, isInSpecialState: false,
+                    hittable.transform.InverseTransformPoint(muzzle), hit.distance, inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
                     canHitWithNoUser: false, hitTimestamp: NetworkTime.time, itemUseHash: useHash);
             }
             VfxManager.PlayElephantGunHitForAllClients(inventory, new VfxManager.GunShotHitVfxData(hittable, hitElectromagnetShield: false, hitLocal, hit.point));

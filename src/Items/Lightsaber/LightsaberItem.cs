@@ -408,7 +408,7 @@ internal class LightsaberItem : CustomItem
                 // A railgun hit (it kills), tagged as ours so the host skips the railgun's explosion (SaberKillPatch).
                 hittable.HitWithItem(ItemType.Railgun, inventory.IncrementAndGetCurrentItemUseId((ItemType)Id),
                     hittable.transform.InverseTransformPoint(point), direction, hittable.transform.InverseTransformPoint(chest),
-                    flat.magnitude, inventory, isReflected: false, isInSpecialState: false,
+                    flat.magnitude, inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
                     canHitWithNoUser: false, hitTimestamp: NetworkTime.time, itemUseHash: useHash);
             }
             SaberNet.RequestCut(hittable.netId, point, normal, (byte)Variant);
@@ -490,7 +490,7 @@ internal class LightsaberItem : CustomItem
         {
             hittable.HitWithItem(ItemType.Railgun, inventory.IncrementAndGetCurrentItemUseId(saber),
                 hittable.transform.InverseTransformPoint(point), direction, hittable.transform.InverseTransformPoint(source),
-                (point - source).magnitude, inventory, isReflected: false, isInSpecialState: false,
+                (point - source).magnitude, inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
                 canHitWithNoUser: false, hitTimestamp: NetworkTime.time, itemUseHash: useHash);
         }
         // The spinning blade cuts flat across.

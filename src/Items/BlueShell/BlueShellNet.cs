@@ -65,13 +65,13 @@ internal static class BlueShellNet
     public static void RegisterServerHandlers()
     {
         ResetServer();
-        NetworkServer.RegisterHandler<BlueShellRequest>(OnServerRequest);
+        SafeNet.Server<BlueShellRequest>(OnServerRequest);
     }
 
     public static void RegisterClientHandlers()
     {
-        NetworkClient.ReplaceHandler<BlueShellLaunched>(msg => BlueShellFlight.Launch(msg.id, msg.ownerNetId, msg.targetNetId, msg.start, msg.travelSeconds));
-        NetworkClient.ReplaceHandler<BlueShellImpact>(msg => BlueShellFlight.Impact(msg.id, msg.position, msg.hitBall, msg.ballPosition));
+        SafeNet.Client<BlueShellLaunched>(msg => BlueShellFlight.Launch(msg.id, msg.ownerNetId, msg.targetNetId, msg.start, msg.travelSeconds));
+        SafeNet.Client<BlueShellImpact>(msg => BlueShellFlight.Impact(msg.id, msg.position, msg.hitBall, msg.ballPosition));
     }
 
     public static void ResetServer()

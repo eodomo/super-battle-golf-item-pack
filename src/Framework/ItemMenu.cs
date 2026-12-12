@@ -159,7 +159,7 @@ internal static class ItemMenu
         {
             return "Only the host can give items.";
         }
-        if (!SingletonBehaviour<DrivingRangeManager>.HasInstance && !MatchSetupRules.IsCheatsEnabled())
+        if (!SingletonBehaviour<DrivingRangeManager>.HasInstance && !MatchSetupRules.AreCheatsEnabled())
         {
             return "Only in the Driving Range, or in a match with cheats turned on.";
         }

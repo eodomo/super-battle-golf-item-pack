@@ -361,7 +361,7 @@ internal static class BananaWorld
         // A leg-sweep swing knockout is the game's "tripped" state: right animation, normal knockout rules
         // (shields and knockout immunity still protect you).
         bool knockedOut = player.Movement.TryKnockOut(owner, KnockoutType.Swing, isLegSweep: true, localOrigin, 0f, launch,
-            ElectromagnetShieldHitBlockType.FullyBlocked, ItemUseId.Invalid, fromSpecialState: false, canFallbackToUnground: true,
+            ElectromagnetShieldHitBlockType.FullyBlocked, ItemUseId.Invalid, fromSpecialState: false, projectileReflectionData: ProjectileReflectionData.NotReflected, canFallbackToUnground: true,
             out _, out _);
         if (knockedOut)
         {

@@ -307,7 +307,7 @@ internal static class CapShieldThrows
         inventory.DecrementUseFromSlotAt(localSlot);
         hittable.HitWithItem(ItemType.DuelingPistol, inventory.IncrementAndGetCurrentItemUseId(ItemType.DuelingPistol),
             hittable.transform.InverseTransformPoint(point), direction, hittable.transform.InverseTransformPoint(source),
-            hittable.ItemSettings.DuelingPistolMinKnockbackDistance, inventory, isReflected: false, isInSpecialState: false,
+            hittable.ItemSettings.DuelingPistolMinKnockbackDistance, inventory, projectileReflectionData: ProjectileReflectionData.NotReflected, isInSpecialState: false,
             canHitWithNoUser: false, hitTimestamp: NetworkTime.time, itemUseHash: useHash);
         inventory.CmdValidateAndConsumeItemUse(useHash);
         CapShieldSounds.PlayClang(Volume(point));

@@ -34,11 +34,11 @@ internal static class BubbleNet
     public static void RegisterServerHandlers()
     {
         lastPlace.Clear();
-        NetworkServer.RegisterHandler<BubblePlaceRequest>(OnServerPlace);
+        SafeNet.Server<BubblePlaceRequest>(OnServerPlace);
     }
 
     public static void RegisterClientHandlers() =>
-        NetworkClient.ReplaceHandler<BubblePlaced>(msg => BubbleWorld.Spawn(msg.id, msg.position, msg.radius, msg.seconds));
+        SafeNet.Client<BubblePlaced>(msg => BubbleWorld.Spawn(msg.id, msg.position, msg.radius, msg.seconds));
 
     public static void ResetServer() => lastPlace.Clear();
 

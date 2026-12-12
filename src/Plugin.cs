@@ -14,7 +14,7 @@ namespace ItemPack;
 public class Plugin : BaseUnityPlugin
 {
     public const string Guid = "eodomo.superbattlegolf.itempack";
-    public const string Version = "0.10.3";
+    public const string Version = "0.10.4";
 
     internal static ManualLogSource Log;
 
@@ -75,7 +75,19 @@ public class Plugin : BaseUnityPlugin
         MigrateConfig();
         DroppedItems.InitSerializers();
         RangerSet.Register(pluginDir);
-        new Harmony(Guid).PatchAll();
+        // Patch each class on its own: after a game update one missing method must not stop the rest of the mod loading.
+        var harmony = new Harmony(Guid);
+        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
+        {
+            try
+            {
+                harmony.CreateClassProcessor(type).Patch();
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"Patch {type.FullName} failed (skipped; game update?): {e.GetBaseException().Message}");
+            }
+        }
 
         // Own runner object, so updates keep going even if the BepInEx manager object gets disabled.
         var runner = new GameObject("ItemPackRunner");
